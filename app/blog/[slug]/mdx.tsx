@@ -6,7 +6,7 @@ const parser = Parser.extend(jsx());
 
 const lang = new Set(["js", "jsx", "javascript"]);
 
-type UnistNode = import("unist").Node<import("unist").Data>;
+type UnistNode = import("unist").Node;
 
 export function remarkMdxEvalCodeBlock() {
   return (tree: UnistNode) => {
@@ -14,11 +14,11 @@ export function remarkMdxEvalCodeBlock() {
       tree,
       "code",
       (
-        node: import("unist").Literal<string> & { lang: string; meta: string },
+        node: import("unist").Literal & { value: string; lang: string; meta: string },
         index,
         parent: import("unist").Parent
       ) => {
-        if (lang.has(node.lang) && node.meta === "eval") {
+        if (index !== undefined && lang.has(node.lang) && node.meta === "eval") {
           const program = parser.parse(node.value, {
             ecmaVersion: 2020,
             sourceType: "module",
